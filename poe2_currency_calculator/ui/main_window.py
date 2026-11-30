@@ -42,6 +42,7 @@ from config import (
     AUTO_REFRESH_SECONDS,
     CACHE_TTL_SECONDS,
     DEFAULT_LEAGUE,
+    ENABLE_STASH_IMPORT,
     FALLBACK_LEAGUES,
 )
 from core.calculator import ProfitCalculator
@@ -127,9 +128,10 @@ class MainWindow(QMainWindow):
         self._end_snapshot: dict[str, Any] | None = None
         self._applied_pair_ids: set[str] = set()
 
-        self.stash_reader = StashReader()
-        self.hotkey_manager = GlobalHotkeyManager(self)
-        self.hotkey_manager.triggered.connect(self._on_global_hotkey_triggered)
+        self.stash_reader = StashReader() if ENABLE_STASH_IMPORT else None
+        self.hotkey_manager = GlobalHotkeyManager(self) if ENABLE_STASH_IMPORT else None
+        if self.hotkey_manager is not None:
+            self.hotkey_manager.triggered.connect(self._on_global_hotkey_triggered)
 
         self._load_app_state()
         self._build_ui()
@@ -144,14 +146,15 @@ class MainWindow(QMainWindow):
 
         self._apply_cached_or_fetch()
 
-        # Ctrl+V clipboard paste shortcut (single clipboard read per press)
-        self._paste_shortcut = QShortcut(QKeySequence("Ctrl+V"), self)
-        self._paste_shortcut.activated.connect(self._on_paste_shortcut)
+        if ENABLE_STASH_IMPORT:
+            # Ctrl+V clipboard paste shortcut (single clipboard read per press)
+            self._paste_shortcut = QShortcut(QKeySequence("Ctrl+V"), self)
+            self._paste_shortcut.activated.connect(self._on_paste_shortcut)
 
-        if self._import_notice_accepted and self._capture_hotkey:
-            ok, err = self.hotkey_manager.register(self._capture_hotkey)
-            if not ok and err:
-                self.statusBar().showMessage(err, 8000)
+            if self._import_notice_accepted and self._capture_hotkey and self.hotkey_manager is not None:
+                ok, err = self.hotkey_manager.register(self._capture_hotkey)
+                if not ok and err:
+                    self.statusBar().showMessage(err, 8000)
 
         # Auto-refresh timer
         self._refresh_timer = QTimer(self)
@@ -339,6 +342,8 @@ class MainWindow(QMainWindow):
         imp_layout.addWidget(disc_lbl)
 
         root.addWidget(import_bar)
+        if not ENABLE_STASH_IMPORT:
+            import_bar.hide()
 
         # MAIN CONTENT AREA (Stash + Shopping Cart)
         body = QWidget()
@@ -539,7 +544,8 @@ class MainWindow(QMainWindow):
             self._set_status(f"● Offline · {age} prices", "#D49A4A", "#6e4e22")
         else:
             self._set_status("● Offline · No cache", "#D4635D", "#6e302c")
-        self.statusBar().showMessage(f"Market sync failed: {error_msg}", 6000)
+        self.status_pill.setToolTip(f"Last error: {error_msg}")
+        self.statusBar().showMessage(f"Market sync failed: {error_msg}", 8000)
 
     def _on_league_changed(self) -> None:
         new_league = self.league_combo.currentData()
@@ -862,7 +868,8 @@ class MainWindow(QMainWindow):
         self._save_app_state()
 
     def closeEvent(self, event) -> None:
-        self.hotkey_manager.unregister()
+        if self.hotkey_manager is not None:
+            self.hotkey_manager.unregister()
         self._save_app_state()
         for thread in list(self._active_threads):
             if thread.isRunning():

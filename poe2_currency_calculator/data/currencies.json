@@ -2908,5 +2908,65 @@
     "image_path": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbjIvU3BlY2lhbEV4cGVkaXRpb25QYWdlMiIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/057899d625/SpecialExpeditionPage2.png",
     "details_id": "voranas-saga",
     "sort_order": 290
+  },
+  {
+    "id": "omen-of-the-liege",
+    "name": "Omen of the Liege",
+    "api_category": "Ritual",
+    "item_category": "Ritual",
+    "ui_group": "Ritual",
+    "image_path": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvT21lbnMvT21lbk9uQWJ5c3NHdWFyZW50ZWVkTGljaFR5cGVNb2QyIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/675e1d439a/OmenOnAbyssGuarenteedLichTypeMod2.png",
+    "details_id": "omen-of-the-liege",
+    "sort_order": 291
+  },
+  {
+    "id": "refined-chayulas-catalyst",
+    "name": "Refined Chayula's Catalyst",
+    "api_category": "Breach",
+    "item_category": "Breach",
+    "ui_group": "Breach",
+    "image_path": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQnJlYWNoL0pld2VsQ2F0YWx5c3RDaGFvcyIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/162124aa67/JewelCatalystChaos.png",
+    "details_id": "refined-chayulas-catalyst",
+    "sort_order": 292
+  },
+  {
+    "id": "refined-skittering-catalyst",
+    "name": "Refined Skittering Catalyst",
+    "api_category": "Breach",
+    "item_category": "Breach",
+    "ui_group": "Breach",
+    "image_path": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQnJlYWNoL0pld2VsQ2F0YWx5c3RTcGVlZCIsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/680cbc13b1/JewelCatalystSpeed.png",
+    "details_id": "refined-skittering-catalyst",
+    "sort_order": 293
+  },
+  {
+    "id": "greater-essence-of-haste",
+    "name": "Greater Essence of Haste",
+    "api_category": "Essences",
+    "item_category": "Essences",
+    "ui_group": "Essences",
+    "image_path": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9HcmVhdGVyU3BlZWRFc3NlbmNlIiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/5a72f95c24/GreaterSpeedEssence.png",
+    "details_id": "greater-essence-of-haste",
+    "sort_order": 294
+  },
+  {
+    "id": "rune-of-vital-flame",
+    "name": "Rune of Vital Flame",
+    "api_category": "Runes",
+    "item_category": "Runes",
+    "ui_group": "RunesAndCores",
+    "image_path": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbjIvRWFybHlNeXRoaWNSdW5lMTIiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/9662dc131d/EarlyMythicRune12.png",
+    "details_id": "rune-of-vital-flame",
+    "sort_order": 295
+  },
+  {
+    "id": "thane-myrks-rune-of-summer",
+    "name": "Thane Myrk's Rune of Summer",
+    "api_category": "Runes",
+    "item_category": "Runes",
+    "ui_group": "RunesAndCores",
+    "image_path": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvUnVuZXMvTmV3UnVuZTE3Iiwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/f1bf657be5/NewRune17.png",
+    "details_id": "thane-myrks-rune-of-summer",
+    "sort_order": 296
   }
 ]

@@ -6,7 +6,8 @@ import sys
 
 APP_NAME = "Exile Stash"
 APP_SUBTITLE = "PoE2"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.2"
+ENABLE_STASH_IMPORT = False
 
 IS_FROZEN = bool(getattr(sys, "frozen", False))
 BASE_DIR = Path(__file__).resolve().parent

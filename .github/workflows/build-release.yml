@@ -36,6 +36,7 @@ jobs:
             --name ExileStash `
             --paths poe2_currency_calculator `
             --icon poe2_currency_calculator/assets/exalted.ico `
+            --collect-all certifi `
             --add-data "poe2_currency_calculator/assets;assets" `
             --add-data "poe2_currency_calculator/data/currencies.json;data" `
             --add-data "poe2_currency_calculator/recognition;recognition" `

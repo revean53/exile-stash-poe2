@@ -8,6 +8,11 @@ from typing import Any
 from urllib.parse import quote
 
 import requests
+try:
+    import certifi
+    _CA_BUNDLE: str | bool = certifi.where()
+except ImportError:  # pragma: no cover
+    _CA_BUNDLE = True
 
 from config import (
     CURRENCY_ICONS_DIR,
@@ -34,7 +39,12 @@ class PoeNinjaClient:
 
     def _get_json(self, url: str) -> dict[str, Any]:
         try:
-            resp = requests.get(url, headers=self._headers, timeout=self.timeout)
+            resp = requests.get(
+                url,
+                headers=self._headers,
+                timeout=self.timeout,
+                verify=_CA_BUNDLE,
+            )
             resp.raise_for_status()
             data = resp.json()
             if not isinstance(data, dict):
@@ -179,7 +189,12 @@ class PoeNinjaClient:
             return True
         url = f"{POE_CDN_BASE_URL}{image_path}" if image_path.startswith("/") else image_path
         try:
-            resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=self.timeout)
+            resp = requests.get(
+                url,
+                headers={"User-Agent": USER_AGENT},
+                timeout=self.timeout,
+                verify=_CA_BUNDLE,
+            )
             resp.raise_for_status()
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(resp.content)
