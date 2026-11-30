@@ -140,22 +140,26 @@ class ProfitCalculator:
             return "N/A"
         if value == 0:
             return "0.00"
-        if abs(value) >= 100:
+        av = abs(value)
+        if av >= 1000:
+            return f"{value:,.0f}"
+        if av >= 100:
             return f"{value:,.1f}"
-        if abs(value) >= 1:
+        if av >= 0.01:
             return f"{value:,.2f}"
-        if abs(value) >= 0.01:
-            return f"{value:.3f}"
-        return f"{value:.4f}"
+        return "<0.01"
 
     @staticmethod
     def format_exalted(value: float | None) -> str:
         if value is None:
             return "N/A"
         if value == 0:
-            return "0.0"
-        if abs(value) >= 1000:
+            return "0.00"
+        av = abs(value)
+        if av >= 1000:
             return f"{value:,.0f}"
-        if abs(value) >= 10:
+        if av >= 100:
             return f"{value:,.1f}"
-        return f"{value:,.2f}"
+        if av >= 0.01:
+            return f"{value:,.2f}"
+        return "<0.01"

@@ -1,12 +1,13 @@
-"""Path of Exile 2 Currency Stash Tab grid with category filters and search."""
+"""Path of Exile 2 Currency Stash Tab grid with category filters, sorting, and search."""
 
 from __future__ import annotations
 
 from typing import Any
 
-from PySide6.QtCore import QPoint, Qt, Signal
+from PySide6.QtCore import QPoint, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QButtonGroup,
+    QComboBox,
     QFrame,
     QGridLayout,
     QHBoxLayout,
@@ -24,7 +25,7 @@ from ui.currency_slot import CurrencySlotWidget
 
 
 class CurrencyStashWidget(QFrame):
-    """Left/center PoE2 Currency Stash grid with category tabs and search."""
+    """Left/center PoE2 Currency Stash grid with category tabs, sort, and search."""
 
     slot_clicked = Signal(str, QPoint)
     slot_quick_increment = Signal(str, int)
@@ -37,6 +38,7 @@ class CurrencyStashWidget(QFrame):
         self._active_group = "all"
         self._search_text = ""
         self._selected_only = False
+        self._sort_mode = "stash"
         self._selections: dict[str, int] = {}
         self._snapshot: dict[str, Any] | None = None
 
@@ -52,7 +54,7 @@ class CurrencyStashWidget(QFrame):
         root.setContentsMargins(12, 10, 12, 12)
         root.setSpacing(8)
 
-        # Header + search row
+        # Header + controls row
         top_row = QHBoxLayout()
         top_row.setSpacing(8)
 
@@ -61,13 +63,20 @@ class CurrencyStashWidget(QFrame):
         top_row.addWidget(title)
 
         self.count_label = QLabel("")
-        self.count_label.setStyleSheet("color: #8e8370; font-size: 11px;")
+        self.count_label.setStyleSheet("color: #A8A29A; font-size: 12px;")
         top_row.addWidget(self.count_label)
         top_row.addStretch(1)
 
-        self.selected_only_btn = QPushButton("Selected Only")
+        self.sort_combo = QComboBox()
+        self.sort_combo.addItem("Sort: Stash", "stash")
+        self.sort_combo.addItem("Sort: Value ↓", "value")
+        self.sort_combo.setFixedWidth(128)
+        self.sort_combo.currentIndexChanged.connect(self._on_sort_changed)
+        top_row.addWidget(self.sort_combo)
+
+        self.selected_only_btn = QPushButton("○ Selected Only")
         self.selected_only_btn.setCheckable(True)
-        self.selected_only_btn.setProperty("categoryTab", True)
+        self.selected_only_btn.setProperty("togglePill", True)
         self.selected_only_btn.toggled.connect(self._on_selected_only_toggled)
         top_row.addWidget(self.selected_only_btn)
 
@@ -75,14 +84,14 @@ class CurrencyStashWidget(QFrame):
         self.search_input.setPlaceholderText("Search currency...")
         self.search_input.setClearButtonEnabled(True)
         self.search_input.setFocusPolicy(Qt.ClickFocus)
-        self.search_input.setFixedWidth(210)
+        self.search_input.setFixedWidth(190)
         self.search_input.textChanged.connect(self._on_search_changed)
         self.search_input.returnPressed.connect(self.search_input.clearFocus)
         top_row.addWidget(self.search_input)
 
         root.addLayout(top_row)
 
-        # Category filter tabs (wrapped in 2 clean rows if needed or horizontal flow)
+        # Category filter tabs
         cat_container = QWidget()
         cat_layout = QHBoxLayout(cat_container)
         cat_layout.setContentsMargins(0, 0, 0, 0)
@@ -113,11 +122,11 @@ class CurrencyStashWidget(QFrame):
         self.scroll_area = QScrollArea()
         self.scroll_area.setWidgetResizable(True)
         self.scroll_area.setStyleSheet(
-            "QScrollArea { background-color: #08090d; border: 1px solid #2b2419; }"
+            "QScrollArea { background-color: #08090c; border: 1px solid #2b2419; }"
         )
 
         self.grid_host = QWidget()
-        self.grid_host.setStyleSheet("background-color: #08090d;")
+        self.grid_host.setStyleSheet("background-color: #08090c;")
         self.grid_layout = QGridLayout(self.grid_host)
         self.grid_layout.setContentsMargins(10, 10, 10, 10)
         self.grid_layout.setSpacing(7)
@@ -166,6 +175,8 @@ class CurrencyStashWidget(QFrame):
     def set_market_snapshot(self, snapshot: dict[str, Any] | None) -> None:
         self._snapshot = snapshot
         self._apply_market_prices()
+        if self._sort_mode == "value":
+            self._refresh_grid()
 
     def set_selections(self, selections: dict[str, int]) -> None:
         self._selections = dict(selections)
@@ -198,22 +209,37 @@ class CurrencyStashWidget(QFrame):
         self._search_text = text
         self._refresh_grid()
 
+    def _on_sort_changed(self) -> None:
+        self._sort_mode = str(self.sort_combo.currentData() or "stash")
+        self._refresh_grid()
+
     def _on_selected_only_toggled(self, checked: bool) -> None:
         self._selected_only = checked
+        self.selected_only_btn.setText("✓ Selected Only" if checked else "○ Selected Only")
         self._refresh_grid()
 
     def _compute_columns(self) -> int:
-        avail_w = max(200, self.scroll_area.viewport().width() - 24)
+        vp_w = self.scroll_area.viewport().width()
+        avail_w = max(240, vp_w - 22)
         cell_w = CurrencySlotWidget.SLOT_SIZE + self.grid_layout.spacing()
-        return max(3, avail_w // cell_w)
+        return max(3, (avail_w + self.grid_layout.spacing()) // cell_w)
 
     def _refresh_grid(self) -> None:
         filtered = self.currency_manager.filter(self._active_group, self._search_text)
         if self._selected_only:
             filtered = [it for it in filtered if self._selections.get(it.id, 0) > 0]
+
+        if self._sort_mode == "value":
+            prices = (self._snapshot or {}).get("prices", {})
+            filtered.sort(
+                key=lambda it: (
+                    -(float((prices.get(it.id) or {}).get("divine_value") or -1.0)),
+                    it.sort_order,
+                )
+            )
+
         self._visible_items = filtered
 
-        # Clear layout items without deleting widgets
         while self.grid_layout.count():
             item = self.grid_layout.takeAt(0)
             w = item.widget()
@@ -234,10 +260,17 @@ class CurrencyStashWidget(QFrame):
 
         total = len(self._slots)
         shown = len(self._visible_items)
-        self.count_label.setText(f"({shown} of {total} currencies)")
+        self.count_label.setText(f"{shown} of {total}")
+
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        QTimer.singleShot(0, self._reflow_if_needed)
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
+        self._reflow_if_needed()
+
+    def _reflow_if_needed(self) -> None:
         cols = self._compute_columns()
         if cols != self._last_cols:
             self._refresh_grid()

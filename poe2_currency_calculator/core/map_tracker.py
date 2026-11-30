@@ -24,13 +24,22 @@ class MapSession:
     total_items: int
     exalted_per_divine: float | None = None
     duration_seconds: float = 0.0
+    gross_divine: float | None = None
+    cost_divine: float = 0.0
+    net_divine: float | None = None
     notes: str = ""
+
+    @property
+    def effective_net_divine(self) -> float:
+        if self.net_divine is not None:
+            return self.net_divine
+        return self.total_divine
 
     @property
     def divine_per_hour(self) -> float | None:
         if self.duration_seconds <= 0:
             return None
-        return self.total_divine / (self.duration_seconds / 3600.0)
+        return self.effective_net_divine / (self.duration_seconds / 3600.0)
 
 
 class MapTracker:
@@ -60,6 +69,9 @@ class MapTracker:
                         total_items=int(entry.get("total_items", 0)),
                         exalted_per_divine=entry.get("exalted_per_divine"),
                         duration_seconds=float(entry.get("duration_seconds", 0.0)),
+                        gross_divine=entry.get("gross_divine"),
+                        cost_divine=float(entry.get("cost_divine", 0.0)),
+                        net_divine=entry.get("net_divine"),
                         notes=str(entry.get("notes", "")),
                     )
                     for entry in raw
@@ -85,20 +97,29 @@ class MapTracker:
         total_items: int,
         exalted_per_divine: float | None = None,
         duration_seconds: float = 0.0,
+        gross_divine: float | None = None,
+        cost_divine: float = 0.0,
+        net_divine: float | None = None,
         notes: str = "",
     ) -> MapSession:
         clean_name = name.strip() or f"Map #{len(self._sessions) + 1}"
+        gross_val = round(float(gross_divine if gross_divine is not None else total_divine), 4)
+        cost_val = round(max(0.0, float(cost_divine)), 4)
+        net_val = round(float(net_divine if net_divine is not None else (gross_val - cost_val)), 4)
         session = MapSession(
             id=str(uuid.uuid4())[:8],
             name=clean_name,
             league=league,
             created_at=time.time(),
             currencies={k: int(v) for k, v in currencies.items() if int(v) > 0},
-            total_divine=round(float(total_divine), 4),
+            total_divine=net_val,
             total_exalted=round(float(total_exalted), 2),
             total_items=int(total_items),
             exalted_per_divine=exalted_per_divine,
             duration_seconds=round(max(0.0, float(duration_seconds)), 1),
+            gross_divine=gross_val,
+            cost_divine=cost_val,
+            net_divine=net_val,
             notes=notes.strip(),
         )
         self._sessions.insert(0, session)

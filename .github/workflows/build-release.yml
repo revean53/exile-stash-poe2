@@ -35,9 +35,10 @@ jobs:
           pyinstaller --noconfirm --clean --windowed --onefile `
             --name ExileStash `
             --paths poe2_currency_calculator `
-            --icon poe2_currency_calculator/assets/currencies/divine.png `
+            --icon poe2_currency_calculator/assets/exalted.ico `
             --add-data "poe2_currency_calculator/assets;assets" `
             --add-data "poe2_currency_calculator/data/currencies.json;data" `
+            --add-data "poe2_currency_calculator/recognition;recognition" `
             poe2_currency_calculator/main.py
 
       - name: Upload build artifact

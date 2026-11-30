@@ -130,18 +130,9 @@ class CurrencyManager:
 
     @staticmethod
     def get_tier_badge(name: str) -> tuple[str, str, str] | None:
-        """Return (roman_numeral, text_color, border_color) for tiered PoE2 currencies."""
-        tiered_base_orbs = {
-            "Exalted Orb",
-            "Chaos Orb",
-            "Regal Orb",
-            "Orb of Augmentation",
-            "Orb of Transmutation",
-        }
+        """Return (roman_numeral, text_color, border_color) for Greater (II) and Perfect (III) currencies."""
         if name.startswith("Perfect "):
-            return ("III", "#ffe082", "#dfc07c")
+            return ("III", "#E3C27A", "#9E8246")
         if name.startswith("Greater "):
-            return ("II", "#82d4ff", "#4682a8")
-        if name.startswith("Lesser ") or name in tiered_base_orbs:
-            return ("I", "#b5a68e", "#5a4d3c")
+            return ("II", "#8ECAE6", "#46758F")
         return None

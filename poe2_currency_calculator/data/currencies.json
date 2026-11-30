@@ -170,13 +170,13 @@
     "sort_order": 16
   },
   {
-    "id": "perfect-jewellers-orb",
-    "name": "Perfect Jeweller's Orb",
+    "id": "lesser-jewellers-orb",
+    "name": "Lesser Jeweller's Orb",
     "api_category": "Currency",
     "item_category": "Currency",
     "ui_group": "Currency",
-    "image_path": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxTb2NrZXROdW1iZXJzMDMiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/ac6398e6a0/CurrencyRerollSocketNumbers03.png",
-    "details_id": "perfect-jewellers-orb",
+    "image_path": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxTb2NrZXROdW1iZXJzMDEiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/b0b9a43ed8/CurrencyRerollSocketNumbers01.png",
+    "details_id": "lesser-jewellers-orb",
     "sort_order": 17
   },
   {
@@ -190,13 +190,13 @@
     "sort_order": 18
   },
   {
-    "id": "lesser-jewellers-orb",
-    "name": "Lesser Jeweller's Orb",
+    "id": "perfect-jewellers-orb",
+    "name": "Perfect Jeweller's Orb",
     "api_category": "Currency",
     "item_category": "Currency",
     "ui_group": "Currency",
-    "image_path": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxTb2NrZXROdW1iZXJzMDEiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/b0b9a43ed8/CurrencyRerollSocketNumbers01.png",
-    "details_id": "lesser-jewellers-orb",
+    "image_path": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxTb2NrZXROdW1iZXJzMDMiLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/ac6398e6a0/CurrencyRerollSocketNumbers03.png",
+    "details_id": "perfect-jewellers-orb",
     "sort_order": 19
   },
   {

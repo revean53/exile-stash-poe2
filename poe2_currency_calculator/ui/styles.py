@@ -1,33 +1,35 @@
 """Dark fantasy Path of Exile 2 inspired QSS theme and color tokens."""
 
+from config import BUNDLE_DIR
+
 PALETTE = {
-    "bg_void": "#07080b",
+    "bg_void": "#08090c",
     "bg_panel": "#0d0f14",
     "bg_surface": "#13161e",
     "bg_elevated": "#1a1e28",
-    "bg_slot": "#090b0f",
-    "bg_slot_hover": "#151922",
-    "bg_slot_selected": "#191610",
+    "bg_slot": "#0a0c10",
     "border_dark": "#252932",
-    "border_bronze": "#5a4629",
-    "border_gold": "#a88446",
-    "border_gold_bright": "#dfc07c",
-    "text_primary": "#e8dec8",
-    "text_secondary": "#a39782",
-    "text_muted": "#6c6559",
-    "divine_gold": "#f0c975",
-    "exalted_amber": "#d49442",
-    "positive_green": "#6bc47d",
-    "negative_red": "#d4635d",
-    "danger_red": "#9e3b36",
+    "border_bronze": "#4A3D26",
+    "border_bronze_hover": "#705C3A",
+    "border_gold": "#B5934D",
+    "border_gold_bright": "#E3C27A",
+    "text_primary": "#ECE6DA",
+    "text_secondary": "#A8A29A",
+    "text_muted": "#7A746C",
+    "divine_gold": "#E3C27A",
+    "exalted_amber": "#D49A4A",
+    "positive_green": "#6BC47D",
+    "negative_red": "#D4635D",
 }
 
 
 def build_stylesheet() -> str:
     p = PALETTE
+    chevron_path = (BUNDLE_DIR / "assets" / "chevron_down.png").as_posix()
     return f"""
     QMainWindow, QDialog {{
-        background-color: {p['bg_void']};
+        background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+            stop:0 #0b0c10, stop:0.5 #08090c, stop:1 #060709);
         color: {p['text_primary']};
         font-family: "Segoe UI", "Roboto", sans-serif;
         font-size: 13px;
@@ -42,37 +44,32 @@ def build_stylesheet() -> str:
     /* Top Header Bar */
     #TopBar {{
         background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-            stop:0 #141720, stop:1 #0b0d12);
-        border-bottom: 2px solid {p['border_bronze']};
+            stop:0 #14171f, stop:1 #0c0e13);
+        border-bottom: 1px solid {p['border_bronze']};
     }}
 
     #AppTitle {{
         font-family: "Cinzel", "Georgia", "Times New Roman", serif;
-        font-size: 19px;
+        font-size: 18px;
         font-weight: 700;
-        color: {p['divine_gold']};
-        letter-spacing: 1px;
+        color: {p['text_primary']};
+        letter-spacing: 1.4px;
     }}
 
-    #AppSubtitle {{
-        font-size: 11px;
-        color: {p['text_secondary']};
-        letter-spacing: 0.5px;
-    }}
-
-    /* Stash & Cart Main Frames */
+    /* Stash, Cart & Summary Frames */
     #StashFrame, #CartFrame, #SummaryBar {{
-        background-color: {p['bg_panel']};
+        background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+            stop:0 #101218, stop:1 #0b0d11);
         border: 1px solid {p['border_bronze']};
         border-radius: 3px;
     }}
 
     #SectionHeader {{
         font-family: "Cinzel", "Georgia", serif;
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 700;
-        color: {p['divine_gold']};
-        letter-spacing: 0.8px;
+        color: {p['text_primary']};
+        letter-spacing: 0.9px;
         padding: 2px 0px;
     }}
 
@@ -83,8 +80,13 @@ def build_stylesheet() -> str:
         border: 1px solid {p['border_bronze']};
         border-radius: 2px;
         padding: 4px 8px;
+        min-height: 20px;
         selection-background-color: {p['border_gold']};
         selection-color: #07080b;
+    }}
+
+    QLineEdit:focus, QComboBox:focus, QSpinBox:focus {{
+        border: 1px solid {p['border_gold_bright']};
     }}
 
     QSpinBox QLineEdit {{
@@ -94,78 +96,86 @@ def build_stylesheet() -> str:
         color: {p['text_primary']};
     }}
 
-    QLineEdit:focus, QComboBox:focus, QSpinBox:focus {{
-        border: 1px solid {p['border_gold_bright']};
+    QComboBox {{
+        padding-right: 26px;
+    }}
+
+    QComboBox:hover {{
+        border-color: {p['border_bronze_hover']};
     }}
 
     QComboBox::drop-down {{
-        border: none;
+        subcontrol-origin: padding;
+        subcontrol-position: top right;
         width: 22px;
+        border-left: 1px solid {p['border_bronze']};
+        background-color: #13161e;
+    }}
+
+    QComboBox::down-arrow {{
+        image: url("{chevron_path}");
+        width: 10px;
+        height: 7px;
     }}
 
     QComboBox QAbstractItemView {{
         background-color: {p['bg_surface']};
         color: {p['text_primary']};
-        border: 1px solid {p['border_gold']};
-        selection-background-color: #2c2416;
+        border: 1px solid {p['border_bronze_hover']};
+        selection-background-color: #2b2316;
         selection-color: {p['divine_gold']};
     }}
 
-    /* Buttons */
+    /* Buttons (quiet dark bronze by default; only PrimaryGoldBtn is filled gold) */
     QPushButton {{
         background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-            stop:0 #23201b, stop:1 #141210);
+            stop:0 #1a1d24, stop:1 #111319);
         color: {p['text_primary']};
         border: 1px solid {p['border_bronze']};
         border-radius: 2px;
-        padding: 6px 12px;
+        padding: 5px 11px;
+        font-size: 12px;
         font-weight: 600;
     }}
 
     QPushButton:hover {{
         background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-            stop:0 #30291e, stop:1 #1c1813);
-        border: 1px solid {p['border_gold']};
-        color: {p['divine_gold']};
+            stop:0 #232730, stop:1 #171a22);
+        border: 1px solid {p['border_bronze_hover']};
+        color: #ffffff;
     }}
 
     QPushButton:pressed {{
-        background-color: #0e0d0b;
+        background-color: #0b0d11;
     }}
 
     QPushButton:disabled {{
         color: {p['text_muted']};
         border-color: {p['border_dark']};
-        background: #101217;
+        background: #0e1015;
     }}
 
     QPushButton#PrimaryGoldBtn {{
         background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-            stop:0 #6e5326, stop:1 #453214);
+            stop:0 #85652c, stop:1 #543e18);
         border: 1px solid {p['border_gold_bright']};
-        color: #fff3d6;
+        color: #fff6df;
+        font-weight: 700;
     }}
 
     QPushButton#PrimaryGoldBtn:hover {{
         background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-            stop:0 #876630, stop:1 #59411b);
+            stop:0 #9c7735, stop:1 #664b1d);
         color: #ffffff;
     }}
 
-    QPushButton#DangerBtn {{
-        background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-            stop:0 #3a1a1a, stop:1 #241010);
-        border: 1px solid #6e302c;
-        color: #f0b8b5;
+    QPushButton#PrimaryGoldBtn:disabled {{
+        background: #1a1814;
+        border: 1px solid #383022;
+        color: {p['text_muted']};
     }}
 
-    QPushButton#DangerBtn:hover {{
-        background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-            stop:0 #522323, stop:1 #361616);
-        border: 1px solid #a84942;
-    }}
-
-    /* Category Filter Pills */
+    /* Category Filter Tabs */
     QPushButton[categoryTab="true"] {{
         background: {p['bg_surface']};
         border: 1px solid {p['border_dark']};
@@ -176,52 +186,80 @@ def build_stylesheet() -> str:
     }}
 
     QPushButton[categoryTab="true"]:hover {{
-        border-color: {p['border_bronze']};
+        border-color: {p['border_bronze_hover']};
         color: {p['text_primary']};
     }}
 
     QPushButton[categoryTab="true"]:checked {{
         background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-            stop:0 #332817, stop:1 #1c160d);
+            stop:0 #282217, stop:1 #17140d);
         border: 1px solid {p['border_gold']};
         color: {p['divine_gold']};
     }}
 
-    /* Scroll Areas */
+    /* Toggle Pill (Selected Only) */
+    QPushButton[togglePill="true"] {{
+        background: {p['bg_slot']};
+        border: 1px solid {p['border_bronze']};
+        color: {p['text_secondary']};
+        padding: 4px 10px;
+        font-size: 12px;
+    }}
+
+    QPushButton[togglePill="true"]:checked {{
+        background: #282114;
+        border: 1px solid {p['border_gold_bright']};
+        color: {p['divine_gold']};
+    }}
+
+    /* Slim Themed Scrollbars */
     QScrollArea {{
         border: none;
         background-color: transparent;
     }}
 
     QScrollBar:vertical {{
-        background: {p['bg_void']};
-        width: 9px;
-        margin: 0px;
+        background: #07080b;
+        width: 7px;
+        margin: 2px 0px;
     }}
 
     QScrollBar::handle:vertical {{
-        background: {p['border_bronze']};
+        background: #3d3322;
         min-height: 28px;
-        border-radius: 2px;
+        border-radius: 3px;
     }}
 
     QScrollBar::handle:vertical:hover {{
-        background: {p['border_gold']};
+        background: #6b5736;
     }}
 
-    QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{
+    QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical,
+    QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{
         height: 0px;
+        background: none;
     }}
 
     QScrollBar:horizontal {{
-        background: {p['bg_void']};
-        height: 8px;
+        background: #07080b;
+        height: 7px;
+        margin: 0px 2px;
     }}
 
     QScrollBar::handle:horizontal {{
-        background: {p['border_bronze']};
+        background: #3d3322;
         min-width: 28px;
-        border-radius: 2px;
+        border-radius: 3px;
+    }}
+
+    QScrollBar::handle:horizontal:hover {{
+        background: #6b5736;
+    }}
+
+    QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal,
+    QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {{
+        width: 0px;
+        background: none;
     }}
 
     /* Tooltips */
@@ -229,7 +267,7 @@ def build_stylesheet() -> str:
         background-color: #0b0c10;
         color: {p['text_primary']};
         border: 1px solid {p['border_gold']};
-        padding: 6px 8px;
+        padding: 6px 9px;
         font-size: 12px;
     }}
 
@@ -245,7 +283,7 @@ def build_stylesheet() -> str:
 
     QHeaderView::section {{
         background-color: {p['bg_surface']};
-        color: {p['divine_gold']};
+        color: {p['text_primary']};
         border: 1px solid {p['border_dark']};
         padding: 6px;
         font-weight: 700;

@@ -36,12 +36,16 @@ class QuantityPopup(QDialog):
     ) -> None:
         super().__init__(parent, Qt.Popup | Qt.FramelessWindowHint)
         self.currency_id = item.id
+        self._unit_divine = unit_divine
+        self._unit_exalted = unit_exalted
+        self._is_existing = current_qty > 0
+
         self.setObjectName("QuantityPopup")
         self.setStyleSheet(
             """
             #QuantityPopup {
                 background-color: #0d0f14;
-                border: 2px solid #a88446;
+                border: 2px solid #B5934D;
                 border-radius: 3px;
             }
             """
@@ -56,12 +60,12 @@ class QuantityPopup(QDialog):
         header.setSpacing(8)
 
         icon_lbl = QLabel()
-        icon_lbl.setFixedSize(34, 34)
+        icon_lbl.setFixedSize(36, 36)
         icon_lbl.setAlignment(Qt.AlignCenter)
-        icon_lbl.setStyleSheet("background-color: #07080b; border: 1px solid #5a4629;")
+        icon_lbl.setStyleSheet("background-color: #08090c; border: 1px solid #4A3D26;")
         if icon_path and icon_path.exists():
             pix = QPixmap(str(icon_path)).scaled(
-                28, 28, Qt.KeepAspectRatio, Qt.SmoothTransformation
+                30, 30, Qt.KeepAspectRatio, Qt.SmoothTransformation
             )
             icon_lbl.setPixmap(pix)
         header.addWidget(icon_lbl)
@@ -71,32 +75,35 @@ class QuantityPopup(QDialog):
         tier_info = CurrencyManager.get_tier_badge(item.name)
         tier_prefix = f"[{tier_info[0]}] " if tier_info is not None else ""
         name_lbl = QLabel(f"{tier_prefix}{item.name}")
-        name_lbl.setStyleSheet("font-weight: 700; color: #f0c975; font-size: 13px;")
+        name_lbl.setStyleSheet("font-weight: 700; color: #E3C27A; font-size: 13px;")
         title_col.addWidget(name_lbl)
 
         if unit_divine is not None:
             div_txt = ProfitCalculator.format_divine(unit_divine)
             ex_txt = ProfitCalculator.format_exalted(unit_exalted)
-            price_txt = f"1x = {div_txt} Div  |  {ex_txt} Ex"
+            price_txt = f"1x = {div_txt} Div · {ex_txt} Ex"
         else:
             price_txt = "Market price unavailable"
         price_lbl = QLabel(price_txt)
-        price_lbl.setStyleSheet("color: #a39782; font-size: 11px;")
+        price_lbl.setStyleSheet("color: #A8A29A; font-size: 11px;")
         title_col.addWidget(price_lbl)
         header.addLayout(title_col)
         root.addLayout(header)
 
-        # Quantity input row (- [qty] +) without confusing up/down spin arrows
+        # Quantity input row (- [qty] +) with neutral buttons until hover
         qty_row = QHBoxLayout()
         qty_row.setSpacing(6)
 
+        neutral_btn = (
+            "QPushButton { padding: 0px; font-weight: 700; font-size: 16px; "
+            "color: #A8A29A; background: #161920; border: 1px solid #353129; border-radius: 2px; }"
+        )
         dec_btn = QPushButton("−")
         dec_btn.setFixedSize(34, 34)
         dec_btn.setFocusPolicy(Qt.NoFocus)
         dec_btn.setStyleSheet(
-            "QPushButton { padding: 0px; font-weight: 800; font-size: 16px; "
-            "color: #e89b96; background: #1e1314; border: 1px solid #633432; }"
-            "QPushButton:hover { background: #2e1b1d; border: 1px solid #a84942; color: #ffffff; }"
+            neutral_btn
+            + "QPushButton:hover { background: #2e1b1d; border: 1px solid #a84942; color: #f5c2bf; }"
         )
         dec_btn.clicked.connect(lambda: self._add_delta(-1))
         qty_row.addWidget(dec_btn)
@@ -108,23 +115,28 @@ class QuantityPopup(QDialog):
         self.qty_input.setFixedHeight(34)
         self.qty_input.setStyleSheet(
             "QLineEdit { padding: 0px 6px; font-size: 16px; font-weight: 800; "
-            "color: #f7ebd2; background-color: #090b0f; border: 1px solid #8c6d3f; border-radius: 2px; }"
-            "QLineEdit:focus { border: 1px solid #dfc07c; }"
+            "color: #ECE6DA; background-color: #08090c; border: 1px solid #4A3D26; border-radius: 2px; }"
+            "QLineEdit:focus { border: 1px solid #E3C27A; }"
         )
+        self.qty_input.textChanged.connect(self._update_live_total)
         qty_row.addWidget(self.qty_input, 1)
 
         inc_btn = QPushButton("+")
         inc_btn.setFixedSize(34, 34)
         inc_btn.setFocusPolicy(Qt.NoFocus)
         inc_btn.setStyleSheet(
-            "QPushButton { padding: 0px; font-weight: 800; font-size: 16px; "
-            "color: #a6e3b3; background: #132117; border: 1px solid #3c6e47; }"
-            "QPushButton:hover { background: #1b3021; border: 1px solid #6bc47d; color: #ffffff; }"
+            neutral_btn
+            + "QPushButton:hover { background: #1b3021; border: 1px solid #6bc47d; color: #c7f2d0; }"
         )
         inc_btn.clicked.connect(lambda: self._add_delta(1))
         qty_row.addWidget(inc_btn)
-
         root.addLayout(qty_row)
+
+        # Live total preview
+        self.live_total_lbl = QLabel("")
+        self.live_total_lbl.setAlignment(Qt.AlignCenter)
+        self.live_total_lbl.setStyleSheet("color: #E3C27A; font-size: 12px; font-weight: 600;")
+        root.addWidget(self.live_total_lbl)
 
         # Quick-add buttons
         quick_row = QHBoxLayout()
@@ -132,26 +144,40 @@ class QuantityPopup(QDialog):
         for delta in (1, 5, 10, 50):
             btn = QPushButton(f"+{delta}")
             btn.setFixedHeight(26)
+            btn.setFocusPolicy(Qt.NoFocus)
             btn.clicked.connect(lambda _=False, d=delta: self._add_delta(d))
             quick_row.addWidget(btn)
         root.addLayout(quick_row)
 
-        # Action buttons
+        # Action buttons: Cancel + Add to Bag (new item) vs Remove + Update (existing item)
         actions = QHBoxLayout()
         actions.setSpacing(6)
 
-        remove_btn = QPushButton("Remove")
-        remove_btn.setObjectName("DangerBtn")
-        remove_btn.clicked.connect(self._remove)
-        actions.addWidget(remove_btn)
+        if self._is_existing:
+            left_btn = QPushButton("Remove")
+            left_btn.setStyleSheet(
+                "QPushButton { color: #D4635D; border: 1px solid #592927; background: #1a1010; }"
+                "QPushButton:hover { background: #3b1c1c; border: 1px solid #a84942; color: #ffffff; }"
+            )
+            left_btn.clicked.connect(self._remove)
+            right_text = "Update"
+        else:
+            left_btn = QPushButton("Cancel")
+            left_btn.clicked.connect(self.reject)
+            right_text = "Add to Bag"
 
-        apply_btn = QPushButton("Set Quantity")
+        left_btn.setFocusPolicy(Qt.NoFocus)
+        actions.addWidget(left_btn)
+
+        apply_btn = QPushButton(right_text)
         apply_btn.setObjectName("PrimaryGoldBtn")
         apply_btn.setDefault(True)
+        apply_btn.setFocusPolicy(Qt.NoFocus)
         apply_btn.clicked.connect(self._confirm)
         actions.addWidget(apply_btn)
         root.addLayout(actions)
 
+        self._update_live_total()
         self.adjustSize()
         self._position_near(anchor_global)
         self.qty_input.setFocus()
@@ -160,6 +186,20 @@ class QuantityPopup(QDialog):
     def _current_value(self) -> int:
         txt = self.qty_input.text().strip()
         return max(0, min(999999, int(txt))) if txt.isdigit() else 0
+
+    def _update_live_total(self) -> None:
+        qty = self._current_value()
+        if self._unit_divine is None:
+            self.live_total_lbl.setText(f"{qty:,}x · Price unavailable")
+            self.live_total_lbl.setStyleSheet("color: #A8A29A; font-size: 11px;")
+            return
+        tot_div = ProfitCalculator.format_divine(self._unit_divine * qty)
+        if self._unit_exalted is not None:
+            tot_ex = ProfitCalculator.format_exalted(self._unit_exalted * qty)
+            self.live_total_lbl.setText(f"{qty:,}x = {tot_div} Div · {tot_ex} Ex")
+        else:
+            self.live_total_lbl.setText(f"{qty:,}x = {tot_div} Div")
+        self.live_total_lbl.setStyleSheet("color: #E3C27A; font-size: 12px; font-weight: 600;")
 
     def _position_near(self, anchor: QPoint) -> None:
         screen = self.screen()

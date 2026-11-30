@@ -66,9 +66,9 @@ class MapHistoryDialog(QDialog):
         root.addWidget(stats_frame)
 
         # Table of sessions
-        self.table = QTableWidget(0, 8)
+        self.table = QTableWidget(0, 10)
         self.table.setHorizontalHeaderLabels(
-            ["Date", "Map Session", "League", "Duration", "Orbs", "Divine Value", "Exalted Value", "Div/h"]
+            ["Date", "Map Session", "League", "Duration", "Orbs", "Gross Div", "Cost Div", "Net Div", "Net Ex", "Div/h"]
         )
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SingleSelection)
@@ -144,17 +144,21 @@ class MapHistoryDialog(QDialog):
             dur_str = format_duration(s.duration_seconds) if s.duration_seconds > 0 else "--"
             div_hr = s.divine_per_hour
             div_hr_str = f"{ProfitCalculator.format_divine(div_hr)}/h" if div_hr is not None else "--"
+            gross_val = s.gross_divine if s.gross_divine is not None else s.total_divine
+            net_val = s.effective_net_divine
             items = [
                 QTableWidgetItem(dt_str),
                 QTableWidgetItem(s.name),
                 QTableWidgetItem(s.league),
                 QTableWidgetItem(dur_str),
                 QTableWidgetItem(f"{s.total_items:,}"),
-                QTableWidgetItem(f"{ProfitCalculator.format_divine(s.total_divine)} Div"),
+                QTableWidgetItem(f"{ProfitCalculator.format_divine(gross_val)} Div"),
+                QTableWidgetItem(f"{ProfitCalculator.format_divine(s.cost_divine)} Div"),
+                QTableWidgetItem(f"{ProfitCalculator.format_divine(net_val)} Div"),
                 QTableWidgetItem(f"{ProfitCalculator.format_exalted(s.total_exalted)} Ex"),
                 QTableWidgetItem(div_hr_str),
             ]
-            for col_idx in (3, 4, 5, 6, 7):
+            for col_idx in (3, 4, 5, 6, 7, 8, 9):
                 items[col_idx].setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
             for col, it in enumerate(items):
                 self.table.setItem(row, col, it)
