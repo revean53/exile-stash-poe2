@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from config import CURRENCIES_FILE, CURRENCY_ICONS_DIR
+from config import BUNDLED_CURRENCIES_FILE, BUNDLED_ICONS_DIR, CURRENCIES_FILE, CURRENCY_ICONS_DIR
 
 
 @dataclass(slots=True)
@@ -31,11 +31,14 @@ class CurrencyManager:
         self._load()
 
     def _load(self) -> None:
-        if not self.catalog_file.exists():
+        source_file = self.catalog_file
+        if not source_file.exists() and BUNDLED_CURRENCIES_FILE.exists():
+            source_file = BUNDLED_CURRENCIES_FILE
+        if not source_file.exists():
             self._items = {}
             return
         try:
-            raw = json.loads(self.catalog_file.read_text(encoding="utf-8"))
+            raw = json.loads(source_file.read_text(encoding="utf-8"))
             if isinstance(raw, list):
                 for idx, entry in enumerate(raw):
                     cid = entry.get("id")
@@ -119,9 +122,10 @@ class CurrencyManager:
 
     @staticmethod
     def get_icon_path(currency_id: str) -> Path | None:
-        path = CURRENCY_ICONS_DIR / f"{currency_id}.png"
-        if path.exists() and path.stat().st_size > 0:
-            return path
+        for directory in (CURRENCY_ICONS_DIR, BUNDLED_ICONS_DIR):
+            path = directory / f"{currency_id}.png"
+            if path.exists() and path.stat().st_size > 0:
+                return path
         return None
 
     @staticmethod

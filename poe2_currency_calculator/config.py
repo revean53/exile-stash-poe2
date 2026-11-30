@@ -1,15 +1,28 @@
 """Application configuration and constants for PoE2 Currency Stash & Map Profit Calculator."""
 
+import os
 from pathlib import Path
+import sys
 
 APP_NAME = "Exile Stash"
 APP_SUBTITLE = "PoE2"
 APP_VERSION = "1.0.0"
 
+IS_FROZEN = bool(getattr(sys, "frozen", False))
 BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR / "data"
-ASSETS_DIR = BASE_DIR / "assets"
-CURRENCY_ICONS_DIR = ASSETS_DIR / "currencies"
+BUNDLE_DIR = Path(getattr(sys, "_MEIPASS", BASE_DIR))
+
+if IS_FROZEN:
+    DATA_DIR = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "ExileStash" / "data"
+    USER_ICONS_DIR = DATA_DIR / "icons"
+else:
+    DATA_DIR = BASE_DIR / "data"
+    USER_ICONS_DIR = BASE_DIR / "assets" / "currencies"
+
+ASSETS_DIR = BUNDLE_DIR / "assets"
+BUNDLED_ICONS_DIR = ASSETS_DIR / "currencies"
+BUNDLED_CURRENCIES_FILE = BUNDLE_DIR / "data" / "currencies.json"
+CURRENCY_ICONS_DIR = USER_ICONS_DIR
 
 CURRENCIES_FILE = DATA_DIR / "currencies.json"
 MAP_HISTORY_FILE = DATA_DIR / "map_history.json"
@@ -65,5 +78,5 @@ UI_CATEGORIES = [
 ]
 
 # Ensure required directories exist
-for _dir in (DATA_DIR, ASSETS_DIR, CURRENCY_ICONS_DIR):
+for _dir in (DATA_DIR, USER_ICONS_DIR):
     _dir.mkdir(parents=True, exist_ok=True)

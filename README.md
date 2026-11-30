@@ -11,7 +11,11 @@ A dark-fantasy desktop companion application for **Path of Exile 2** inspired by
 - **Farm Recorder (`Div/h` & `Ex/h`):** Built-in farm stopwatch (`Start Farm` / `Stop` / `Resume` / `Reset`) that tracks elapsed time and live Divine/hour and Exalted/hour rates.
 - **Map Session History:** Save named map runs with duration and `Div/h`, inspect collected drops, compare profitability across maps, or reload any past session.
 
-## Setup & Run
+## Download (Windows)
+
+Download the latest **`ExileStash.exe`** from the [Releases](https://github.com/revean53/exile-stash-poe2/releases) page and double-click to run — no Python installation required.
+
+## Setup & Run (From Source)
 
 ```powershell
 # 1. Create and activate a virtual environment
