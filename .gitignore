@@ -1,0 +1,21 @@
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local runtime state & caches (keep currencies.json)
+poe2_currency_calculator/data/app_state.json
+poe2_currency_calculator/data/market_cache.json
+poe2_currency_calculator/data/map_history.json
+*.tmp
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
