@@ -83,13 +83,12 @@ class MarketWorker(QObject):
     def run(self) -> None:
         try:
             snapshot = self.client.fetch_market_snapshot(self.league)
-            # Download any missing icons in background thread
-            new_icons: list[str] = []
+            # Emit prices immediately so UI updates within ~1-2s; download only truly missing icons
+            self.succeeded.emit(self.league, snapshot, [])
             for cid, item in (snapshot.get("items") or {}).items():
                 img = item.get("image_path", "")
-                if img and self.client.download_icon_if_missing(cid, img):
-                    new_icons.append(cid)
-            self.succeeded.emit(self.league, snapshot, new_icons)
+                if img:
+                    self.client.download_icon_if_missing(cid, img)
         except PoeNinjaError as exc:
             self.failed.emit(self.league, str(exc))
         except Exception as exc:  # pragma: no cover - defensive guard
@@ -116,7 +115,7 @@ class MainWindow(QMainWindow):
         self._map_cost: dict[str, int] = {}
         self._undo_stack: list[tuple[dict[str, int], dict[str, int], str | None]] = []
         self._snapshot: dict[str, Any] | None = None
-        self._active_threads: list[QThread] = []
+        self._active_threads: list[tuple[QThread, QObject]] = []
         self._is_fetching = False
 
         # Stash Screenshot Import state
@@ -460,8 +459,8 @@ class MainWindow(QMainWindow):
         worker.finished.connect(thread.quit)
         worker.finished.connect(worker.deleteLater)
         thread.finished.connect(thread.deleteLater)
-        thread.finished.connect(lambda: self._cleanup_thread(thread))
-        self._active_threads.append(thread)
+        thread.finished.connect(lambda t=thread, w=worker: self._cleanup_thread(t, w))
+        self._active_threads.append((thread, worker))
         thread.start()
 
     def _on_leagues_loaded(self, leagues: list[dict[str, Any]]) -> None:
@@ -503,13 +502,14 @@ class MainWindow(QMainWindow):
         worker.succeeded.connect(worker.deleteLater)
         worker.failed.connect(worker.deleteLater)
         thread.finished.connect(thread.deleteLater)
-        thread.finished.connect(lambda: self._cleanup_thread(thread))
-        self._active_threads.append(thread)
+        thread.finished.connect(lambda t=thread, w=worker: self._cleanup_thread(t, w))
+        self._active_threads.append((thread, worker))
         thread.start()
 
-    def _cleanup_thread(self, thread: QThread) -> None:
-        if thread in self._active_threads:
-            self._active_threads.remove(thread)
+    def _cleanup_thread(self, thread: QThread, worker: QObject) -> None:
+        pair = (thread, worker)
+        if pair in self._active_threads:
+            self._active_threads.remove(pair)
 
     def _on_market_succeeded(
         self, league: str, snapshot: dict[str, Any], _new_icons: list[str]
@@ -871,7 +871,7 @@ class MainWindow(QMainWindow):
         if self.hotkey_manager is not None:
             self.hotkey_manager.unregister()
         self._save_app_state()
-        for thread in list(self._active_threads):
+        for thread, _worker in list(self._active_threads):
             if thread.isRunning():
                 thread.quit()
                 thread.wait(2000)

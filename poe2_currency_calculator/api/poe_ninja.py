@@ -15,6 +15,7 @@ except ImportError:  # pragma: no cover
     _CA_BUNDLE = True
 
 from config import (
+    BUNDLED_ICONS_DIR,
     CURRENCY_ICONS_DIR,
     EXCHANGE_CATEGORIES,
     FALLBACK_LEAGUES,
@@ -181,12 +182,15 @@ class PoeNinjaClient:
         }
 
     def download_icon_if_missing(self, currency_id: str, image_path: str) -> bool:
-        """Download an authentic PoE2 currency icon if not cached locally."""
+        """Download an authentic PoE2 currency icon if not cached locally or bundled."""
         if not image_path:
+            return False
+        bundled = BUNDLED_ICONS_DIR / f"{currency_id}.png"
+        if bundled.exists() and bundled.stat().st_size > 100:
             return False
         target = CURRENCY_ICONS_DIR / f"{currency_id}.png"
         if target.exists() and target.stat().st_size > 100:
-            return True
+            return False
         url = f"{POE_CDN_BASE_URL}{image_path}" if image_path.startswith("/") else image_path
         try:
             resp = requests.get(
