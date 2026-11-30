@@ -70,10 +70,10 @@ UI_CATEGORIES = [
     ("Vaal", "Vaal"),
     ("Distilled", "Delirium"),
     ("Omens", "Ritual"),
-    ("Catalysts & Breach", "Breach"),
+    ("Catalysts && Breach", "Breach"),
     ("Essences", "Essences"),
     ("Fragments", "Fragments"),
-    ("Runes & Cores", "RunesAndCores"),
+    ("Runes && Cores", "RunesAndCores"),
     ("Expedition", "Expedition"),
 ]
 

@@ -195,7 +195,7 @@ class ShoppingCartWidget(QFrame):
         super().__init__(parent)
         self.setObjectName("CartFrame")
         self.currency_manager = currency_manager
-        self.setMinimumWidth(360)
+        self.setMinimumWidth(455)
 
         self._build_ui()
 

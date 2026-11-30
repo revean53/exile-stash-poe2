@@ -1,5 +1,7 @@
 # Exile Stash — Path of Exile 2 Currency & Map Profit Calculator
 
+![Exile Stash Preview](docs/preview.png)
+
 A dark-fantasy desktop companion application for **Path of Exile 2** inspired by the in-game Currency Stash Tab, combined with a modern shopping-cart workflow, live **poe.ninja** market pricing, and a **Div/h** farm session recorder.
 
 ## Features

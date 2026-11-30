@@ -230,8 +230,8 @@ class MainWindow(QMainWindow):
         self.cart_widget.clear_requested.connect(self._clear_cart)
         splitter.addWidget(self.cart_widget)
 
-        splitter.setStretchFactor(0, 65)
-        splitter.setStretchFactor(1, 35)
+        splitter.setStretchFactor(0, 60)
+        splitter.setStretchFactor(1, 40)
         body_layout.addWidget(splitter, 1)
 
         # BOTTOM SUMMARY BAR
